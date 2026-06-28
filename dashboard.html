@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="10">
+    <title>HoneyShield Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0a0a0a; color: #00ff00; font-family: monospace; }
+        .header { background: #111; padding: 20px; text-align: center; border-bottom: 2px solid #00ff00; }
+        .header h1 { font-size: 32px; color: #00ff00; }
+        .header p { color: #888; margin-top: 5px; }
+        .stats { display: flex; justify-content: center; gap: 20px; padding: 20px; flex-wrap: wrap; }
+        .stat-box { background: #111; border: 1px solid #00ff00; border-radius: 10px; padding: 20px 30px; text-align: center; }
+        .stat-box h2 { font-size: 36px; color: #00ff00; }
+        .stat-box p { color: #888; margin-top: 5px; }
+        .stat-box.ssh { border-color: #ff4444; }
+        .stat-box.ssh h2 { color: #ff4444; }
+        .stat-box.http { border-color: #ffaa00; }
+        .stat-box.http h2 { color: #ffaa00; }
+        .stat-box.blocked { border-color: #aa00ff; }
+        .stat-box.blocked h2 { color: #aa00ff; }
+        .table-container { padding: 20px; }
+        .section-title { font-size: 18px; color: #00ff00; margin: 20px 0 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th { background: #00ff00; color: #000; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #222; }
+        tr:hover { background: #111; }
+        .alert { color: #ff4444; font-weight: bold; }
+        .http-row { color: #ffaa00; }
+        .block-btn { background: #aa00ff; color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; font-family: monospace; }
+        .block-btn:hover { background: #cc00ff; }
+        .blocked-section { padding: 0 20px 20px; }
+        .blocked-ip { display: inline-block; background: #2a0044; color: #aa00ff; border: 1px solid #aa00ff; padding: 5px 12px; border-radius: 20px; margin: 5px; }
+        .no-attacks { text-align: center; padding: 50px; color: #888; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ HoneyShield</h1>
+        <p>Cyber Attack Detection and Monitoring System</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box">
+            <h2>{{ total }}</h2>
+            <p>Total Attacks</p>
+        </div>
+        <div class="stat-box ssh">
+            <h2>{{ ssh_count }}</h2>
+            <p>SSH Attacks</p>
+        </div>
+        <div class="stat-box http">
+            <h2>{{ http_count }}</h2>
+            <p>HTTP Attacks</p>
+        </div>
+        <div class="stat-box blocked">
+            <h2>{{ blocked_ips|length }}</h2>
+            <p>Blocked IPs</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="section-title">⚠️ Attack Logs</div>
+        {% if attacks %}
+        <table>
+            <tr>
+                <th>#</th>
+                <th>IP Address</th>
+                <th>Username Tried</th>
+                <th>Password Tried</th>
+                <th>Time</th>
+                <th>Attack Type</th>
+                <th>Country</th>
+                <th>Action</th>
+            </tr>
+            {% for attack in attacks %}
+            <tr>
+                <td>{{ attack[0] }}</td>
+                <td class="alert">{{ attack[1] }}</td>
+                <td>{{ attack[2] }}</td>
+                <td>{{ attack[3] }}</td>
+                <td>{{ attack[4] }}</td>
+                <td class="{% if attack[5] == 'HTTP' %}http-row{% endif %}">{{ attack[5] }}</td>
+                <td>{{ attack[6] }}</td>
+                <td><a href="/block/{{ attack[1] }}"><button class="block-btn">🚫 Block</button></a></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div class="no-attacks">No attacks detected yet... Waiting 👀</div>
+        {% endif %}
+    </div>
+
+    {% if blocked_ips %}
+    <div class="blocked-section">
+        <div class="section-title">🚫 Blocked IPs</div>
+        {% for ip in blocked_ips %}
+        <span class="blocked-ip">{{ ip }} <a href="/unblock/{{ ip }}" style="color:#ff4444;text-decoration:none;">✕</a></span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</body>
+</html>
